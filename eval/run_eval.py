@@ -78,7 +78,9 @@ def main() -> int:
     parser.add_argument("--ref-csv", default=None, help="base limpa para o gabarito (ex.: ao avaliar o agente em data/cambio_sujo.csv)")
     parser.add_argument("--semantic", action="store_true", help="só a camada semântica determinística (sem modelo)")
     parser.add_argument("--local", action="store_true", help="usa LLM local pequeno (sem chave), não o Claude")
-    parser.add_argument("--no-semantic", action="store_true", help="com --local: desliga a camada semântica, para medir só o LLM")
+    parser.add_argument("--gemini", action="store_true", help="usa o Gemini (GEMINI_API_KEY, plano gratuito do Google AI Studio)")
+    parser.add_argument("--model", default=None, help="com --gemini: nome do modelo")
+    parser.add_argument("--no-semantic", action="store_true", help="com --local/--gemini: desliga a camada semântica, para medir só o LLM")
     parser.add_argument("--out", default=str(ROOT / "eval" / "last_results.json"))
     args = parser.parse_args()
 
@@ -88,6 +90,12 @@ def main() -> int:
         from analista.agent import DataAgent
 
         agent = DataAgent(args.csv)
+    elif args.gemini:
+        from analista.agent import DataAgent
+        from analista.gemini_llm import DEFAULT_MODEL as GEM_MODEL
+        from analista.gemini_llm import GeminiToolClient
+
+        agent = DataAgent(args.csv, client=GeminiToolClient(args.model or GEM_MODEL), model=args.model or GEM_MODEL, semantic=not args.no_semantic)
     elif args.local:
         from analista.agent import DataAgent
         from analista.local_llm import DEFAULT_MODEL, LocalToolClient
@@ -115,7 +123,7 @@ def main() -> int:
         status = "" if agent is None else (" OK " if row["passed"] else "FALHA")
         print(f"[{status or 'ref'}] {case['question']}  -> esperado: {expected}")
 
-    result = {"mode": ("semantico" if args.semantic else ("agente-local-sem-semantica" if args.no_semantic else "agente-local") if args.local else "agente") if agent else "verificacao", "total": len(cases), "rows": rows}
+    result = {"mode": ("semantico" if args.semantic else ("agente-local-sem-semantica" if args.no_semantic else "agente-local") if args.local else ("gemini-sem-semantica" if args.no_semantic else "gemini") if args.gemini else "agente") if agent else "verificacao", "total": len(cases), "rows": rows}
     if agent:
         result["passed"] = passed
         result["accuracy"] = round(passed / len(cases), 3)
