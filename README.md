@@ -14,12 +14,12 @@ Projeto de portfólio que demonstra um agente com *tool use* de ponta a ponta: l
 
 ## Como funciona
 
-```
-pergunta ─► Claude ──(tool use: executar_python)──► executor isolado ──► resultado / erro
-               ▲                                                              │
-               └──────────────── corrige e tenta de novo ◄───────────────────┘
-               │
-               └─► resposta final em português com os números (+ gráfico, se pedido)
+```mermaid
+flowchart LR
+    P[Pergunta] --> C[Claude]
+    C -- "tool use: executar_python" --> E[Executor isolado]
+    E -- "resultado ou erro (o modelo corrige e tenta de novo)" --> C
+    C --> R[Resposta final em português com os números e gráfico, se pedido]
 ```
 
 - **Agente** (`agent.py`): laço de *tool use* com até 6 passos. O prompt de sistema traz o esquema das colunas e um glossário, mas **não os dados brutos**. Erros do código voltam ao modelo como mensagem para ele corrigir.
