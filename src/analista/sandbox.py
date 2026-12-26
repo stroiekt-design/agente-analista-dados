@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import shutil
@@ -45,6 +46,21 @@ def network_isolation_available() -> bool:
     return _NETNS
 
 
+def _cleaned_csv(csv_path: str | Path, out: Path) -> Path:
+    """O código do agente enxerga o mesmo `df` limpo do prompt: grava (uma vez por arquivo e mtime) o CSV já limpo."""
+    from .data import DatasetError, load_dataset
+
+    src = Path(csv_path).resolve()
+    key = hashlib.sha1(f"{src}:{src.stat().st_mtime_ns}".encode()).hexdigest()[:12]
+    target = out / f"limpo_{key}.csv"
+    if not target.exists():
+        try:
+            load_dataset(src).to_csv(target, index=False)
+        except DatasetError:
+            return src  # arquivo inválido: o runner reporta o erro de leitura como antes
+    return target
+
+
 def _run_code(
     code: str,
     csv_path: str | Path,
@@ -57,6 +73,7 @@ def _run_code(
     """Roda `code` com `df` carregado de `csv_path`. Nunca levanta por erro do código."""
     out = Path(out_dir) if out_dir else Path(tempfile.mkdtemp(prefix="analista_"))
     out.mkdir(parents=True, exist_ok=True)
+    csv_path = _cleaned_csv(csv_path, out)
     with Path(csv_path).open(encoding="utf-8", errors="replace") as fh:
         header = fh.readline().strip().split(",")
     date_columns = tuple(c for c in date_columns if c in header)

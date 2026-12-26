@@ -18,8 +18,13 @@ class DatasetError(ValueError):
     """CSV ausente, grande demais, vazio ou malformado."""
 
 
-def load_dataset(path: str | Path = DEFAULT_CSV, max_mb: float = MAX_CSV_MB) -> pd.DataFrame:
-    """Lê o CSV (validado) convertendo para data as colunas de `DATE_COLUMNS` que existirem nele."""
+def load_dataset(path: str | Path = DEFAULT_CSV, max_mb: float = MAX_CSV_MB, clean: bool = True) -> pd.DataFrame:
+    """Lê o CSV (validado) e, por padrão, aplica a limpeza determinística de `clean.limpar` (formatos, grafias, duplicatas)."""
+    return load_dataset_report(path, max_mb, clean)[0]
+
+
+def load_dataset_report(path: str | Path = DEFAULT_CSV, max_mb: float = MAX_CSV_MB, clean: bool = True):
+    """Como `load_dataset`, mas devolve também o `RelatorioLimpeza` (None se `clean=False`)."""
     p = Path(path)
     if not p.is_file():
         raise DatasetError(f"arquivo não encontrado: {p}")
@@ -35,7 +40,11 @@ def load_dataset(path: str | Path = DEFAULT_CSV, max_mb: float = MAX_CSV_MB) -> 
         raise DatasetError(f"CSV malformado: {exc}") from exc
     if df.empty:
         raise DatasetError("CSV sem linhas de dados")
-    return df
+    if not clean:
+        return df, None
+    from .clean import limpar
+
+    return limpar(df)
 
 
 def schema_text(df: pd.DataFrame, max_examples: int = 4, enum_limit: int = 12) -> str:

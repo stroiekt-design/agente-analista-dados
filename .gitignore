@@ -10,3 +10,4 @@ eval/last_results.json
 data/cambio_sintetico.csv
 eval/trace.jsonl
 eval/results_local*.json
+data/cambio_sujo.csv

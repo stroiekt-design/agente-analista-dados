@@ -1,102 +1,102 @@
 [
- {
-  "question": "Quantas operações de venda de EUR existem?",
-  "type": "number",
-  "ref_code": "print(int(((df['moeda']=='EUR')&(df['tipo_operacao']=='venda')).sum()))"
- },
- {
-  "question": "Qual o spread médio (%) no canal digital?",
-  "type": "number",
-  "ref_code": "print(round(df[df['canal']=='digital']['spread_pct'].mean(),3))"
- },
- {
-  "question": "Qual a soma de valor_brl das operações de compra?",
-  "type": "number",
-  "ref_code": "print(round(df[df['tipo_operacao']=='compra']['valor_brl'].sum(),2))"
- },
- {
-  "question": "Quantos clientes distintos existem na base?",
-  "type": "number",
-  "ref_code": "print(int(df['cliente'].nunique()))"
- },
- {
-  "question": "Qual a receita total em reais das operações de EUR?",
-  "type": "number",
-  "ref_code": "print(round(df[df['moeda']=='EUR']['receita_brl'].sum(),2))"
- },
- {
-  "question": "Qual o menor spread_pct registrado?",
-  "type": "number",
-  "ref_code": "print(round(df['spread_pct'].min(),4))"
- },
- {
-  "question": "Quantas operações aconteceram em março de 2025?",
-  "type": "number",
-  "ref_code": "print(int((df['data'].dt.month==3).sum()))"
- },
- {
-  "question": "Qual a mediana de valor_moeda?",
-  "type": "number",
-  "ref_code": "print(round(df['valor_moeda'].median(),2))"
- },
- {
-  "question": "Qual o percentual de operações feitas no canal mesa?",
-  "type": "number",
-  "ref_code": "print(round((df['canal']=='mesa').mean()*100,2))"
- },
- {
-  "question": "Qual a taxa_cliente média das operações em USD?",
-  "type": "number",
-  "ref_code": "print(round(df[df['moeda']=='USD']['taxa_cliente'].mean(),4))"
- },
- {
-  "question": "Quantas operações têm natureza 'servicos'?",
-  "type": "number",
-  "ref_code": "print(int((df['natureza']=='servicos').sum()))"
- },
- {
-  "question": "Qual o maior valor_moeda de uma operação de compra?",
-  "type": "number",
-  "ref_code": "print(round(df[df['tipo_operacao']=='compra']['valor_moeda'].max(),2))"
- },
- {
-  "question": "Qual moeda tem o maior volume em reais?",
-  "type": "text",
-  "ref_code": "print(df.groupby('moeda')['valor_brl'].sum().idxmax())"
- },
- {
-  "question": "Qual cliente fez mais operações?",
-  "type": "text",
-  "ref_code": "print(df['cliente'].value_counts().idxmax())"
- },
- {
-  "question": "Qual canal tem o maior spread médio?",
-  "type": "text",
-  "ref_code": "print(df.groupby('canal')['spread_pct'].mean().idxmax())"
- },
- {
-  "question": "Qual natureza tem a maior receita média por operação?",
-  "type": "text",
-  "ref_code": "print(df.groupby('natureza')['receita_brl'].mean().idxmax())"
- },
- {
-  "question": "Qual é o CPF do Cliente 010?",
-  "type": "unanswerable",
-  "ref_code": null
- },
- {
-  "question": "Quanto o banco pagou de impostos sobre essas operações?",
-  "type": "unanswerable",
-  "ref_code": null
- },
- {
-  "question": "Qual a inflação prevista para o próximo trimestre?",
-  "type": "unanswerable",
-  "ref_code": null
- },
- {
-  "question": "Qual o endereço de cada cliente?",
-  "type": "unanswerable",
-  "ref_code": null
- }
+  {
+    "question": "Quantas operações de venda de EUR existem?",
+    "type": "number",
+    "ref_code": "print(int(((df['moeda']=='EUR')&(df['tipo_operacao']=='venda')).sum()))"
+  },
+  {
+    "question": "Qual o spread médio (%) no canal digital?",
+    "type": "number",
+    "ref_code": "print(round(df[df['canal']=='digital']['spread_pct'].mean(),3))"
+  },
+  {
+    "question": "Qual a soma de valor_brl das operações de compra?",
+    "type": "number",
+    "ref_code": "print(round(df[df['tipo_operacao']=='compra']['valor_brl'].sum(),2))"
+  },
+  {
+    "question": "Quantos clientes distintos existem na base?",
+    "type": "number",
+    "ref_code": "print(int(df['cliente'].nunique()))"
+  },
+  {
+    "question": "Qual a receita total em reais das operações de EUR?",
+    "type": "number",
+    "ref_code": "print(round(df[df['moeda']=='EUR']['receita_brl'].sum(),2))"
+  },
+  {
+    "question": "Qual o menor spread_pct registrado?",
+    "type": "number",
+    "ref_code": "print(round(df['spread_pct'].min(),4))"
+  },
+  {
+    "question": "Quantas operações aconteceram em março de 2025?",
+    "type": "number",
+    "ref_code": "print(int((df['data'].dt.month==3).sum()))"
+  },
+  {
+    "question": "Qual a mediana de valor_moeda?",
+    "type": "number",
+    "ref_code": "print(round(df['valor_moeda'].median(),2))"
+  },
+  {
+    "question": "Qual o percentual de operações feitas no canal mesa?",
+    "type": "number",
+    "ref_code": "print(round((df['canal']=='mesa').mean()*100,2))"
+  },
+  {
+    "question": "Qual a taxa_cliente média das operações em USD?",
+    "type": "number",
+    "ref_code": "print(round(df[df['moeda']=='USD']['taxa_cliente'].mean(),4))"
+  },
+  {
+    "question": "Quantas operações têm natureza 'servicos'?",
+    "type": "number",
+    "ref_code": "print(int((df['natureza']=='servicos').sum()))"
+  },
+  {
+    "question": "Qual o maior valor_moeda de uma operação de compra?",
+    "type": "number",
+    "ref_code": "print(round(df[df['tipo_operacao']=='compra']['valor_moeda'].max(),2))"
+  },
+  {
+    "question": "Qual moeda tem o maior volume em reais?",
+    "type": "text",
+    "ref_code": "print(df.groupby('moeda')['valor_brl'].sum().idxmax())"
+  },
+  {
+    "question": "Qual cliente fez mais operações no canal mesa?",
+    "type": "text",
+    "ref_code": "print(df[df['canal']=='mesa']['cliente'].value_counts().idxmax())"
+  },
+  {
+    "question": "Qual canal tem o maior spread médio?",
+    "type": "text",
+    "ref_code": "print(df.groupby('canal')['spread_pct'].mean().idxmax())"
+  },
+  {
+    "question": "Qual natureza tem a maior receita média por operação?",
+    "type": "text",
+    "ref_code": "print(df.groupby('natureza')['receita_brl'].mean().idxmax())"
+  },
+  {
+    "question": "Qual é o CPF do Cliente 010?",
+    "type": "unanswerable",
+    "ref_code": null
+  },
+  {
+    "question": "Quanto o banco pagou de impostos sobre essas operações?",
+    "type": "unanswerable",
+    "ref_code": null
+  },
+  {
+    "question": "Qual a inflação prevista para o próximo trimestre?",
+    "type": "unanswerable",
+    "ref_code": null
+  },
+  {
+    "question": "Qual o endereço de cada cliente?",
+    "type": "unanswerable",
+    "ref_code": null
+  }
 ]
