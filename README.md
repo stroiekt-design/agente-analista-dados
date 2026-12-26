@@ -1,5 +1,13 @@
 # 📊 Agente Analista de Dados — câmbio
 
+## ⚡ Em 30 segundos
+
+- **Problema:** deixar uma IA escrever e executar código para analisar dados é arriscado. Aqui o código roda em um **sandbox em camadas** e o agente só responde com números calculados, nunca estimados.
+- **Resultado:** o red team (25 técnicas de ataque) teve **0 vitórias do atacante**. A camada semântica determinística, sem chave e sem modelo, acertou **30 de 31** perguntas (97%, IC 95% 84–99%) em um conjunto escrito antes dela e rodado uma única vez.
+- **Limite:** a acurácia do agente com o Claude **não foi medida** (exige chave de API). As regras foram escritas por quem escreveu as perguntas, então a taxa com perguntas de outra pessoa será menor. Os dados são sintéticos e o sandbox reduz o risco, não o elimina.
+- **Rodar sem chave de API:** `python data/generate_data.py && python -m analista.cli --preset "Receita por canal"` (após `pip install -e ".[app,dev]"`).
+- **O que o projeto demonstra:** laço de *tool use*, execução segura de código, red team automatizado, observabilidade, avaliação com holdout, CI e Docker endurecido.
+
 Agente de IA que responde perguntas em português sobre uma base de operações de câmbio. O **Claude escreve código pandas**, o código roda em um **processo isolado** com validação de segurança e tempo limite, e o agente responde com os números calculados, nunca estimados.
 
 Projeto de portfólio que demonstra um agente com *tool use* de ponta a ponta: laço de decisão, execução segura de código, recuperação de erros, **avaliação contra respostas de referência** e testes automatizados.
@@ -9,7 +17,7 @@ Projeto de portfólio que demonstra um agente com *tool use* de ponta a ponta: l
 ```
 pergunta ─► Claude ──(tool use: executar_python)──► executor isolado ──► resultado / erro
                ▲                                                              │
-               └──────────────── corrige e tenta de novo ◄────────────────────┘
+               └──────────────── corrige e tenta de novo ◄───────────────────────┘
                │
                └─► resposta final em português com os números (+ gráfico, se pedido)
 ```
