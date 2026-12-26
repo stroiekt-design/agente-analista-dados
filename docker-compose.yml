@@ -1,0 +1,16 @@
+# Subida local/produção simples:  ANALISTA_API_KEYS=minha-chave docker compose up --build
+services:
+  api:
+    build: .
+    image: agente-analista:latest
+    ports: ["8000:8000"]
+    environment:
+      ANALISTA_API_KEYS: ${ANALISTA_API_KEYS:-}      # vazio = sem autenticação (só desenvolvimento)
+      ANALISTA_RATE_LIMIT: ${ANALISTA_RATE_LIMIT:-60}  # requisições/min por cliente
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    pids_limit: 256
+    restart: unless-stopped
