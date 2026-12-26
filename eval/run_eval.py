@@ -75,8 +75,10 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--cases", default=str(ROOT / "eval" / "cases.json"))
     parser.add_argument("--csv", default=str(ROOT / "data" / "cambio_sintetico.csv"))
+    parser.add_argument("--ref-csv", default=None, help="base limpa para o gabarito (ex.: ao avaliar o agente em data/cambio_sujo.csv)")
     parser.add_argument("--semantic", action="store_true", help="só a camada semântica determinística (sem modelo)")
     parser.add_argument("--local", action="store_true", help="usa LLM local pequeno (sem chave), não o Claude")
+    parser.add_argument("--no-semantic", action="store_true", help="com --local: desliga a camada semântica, para medir só o LLM")
     parser.add_argument("--out", default=str(ROOT / "eval" / "last_results.json"))
     args = parser.parse_args()
 
@@ -90,7 +92,7 @@ def main() -> int:
         from analista.agent import DataAgent
         from analista.local_llm import DEFAULT_MODEL, LocalToolClient
 
-        agent = DataAgent(args.csv, client=LocalToolClient(), model=DEFAULT_MODEL)
+        agent = DataAgent(args.csv, client=LocalToolClient(), model=DEFAULT_MODEL, semantic=not args.no_semantic)
     elif os.getenv("ANTHROPIC_API_KEY"):
         from analista.agent import DataAgent
         from analista.trace import Tracer
@@ -99,7 +101,7 @@ def main() -> int:
 
     rows, passed = [], 0
     for case in cases:
-        expected = reference_value(case, args.csv)
+        expected = reference_value(case, args.ref_csv or args.csv)
         row = {"question": case["question"], "type": case["type"], "expected": expected}
         if agent:
             result = agent.ask(case["question"])
@@ -113,7 +115,7 @@ def main() -> int:
         status = "" if agent is None else (" OK " if row["passed"] else "FALHA")
         print(f"[{status or 'ref'}] {case['question']}  -> esperado: {expected}")
 
-    result = {"mode": ("semantico" if args.semantic else "agente-local" if args.local else "agente") if agent else "verificacao", "total": len(cases), "rows": rows}
+    result = {"mode": ("semantico" if args.semantic else ("agente-local-sem-semantica" if args.no_semantic else "agente-local") if args.local else "agente") if agent else "verificacao", "total": len(cases), "rows": rows}
     if agent:
         result["passed"] = passed
         result["accuracy"] = round(passed / len(cases), 3)

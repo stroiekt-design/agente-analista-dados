@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from .data import DEFAULT_CSV, load_dataset, schema_text
+from .data import DEFAULT_CSV, load_dataset_report, schema_text
 from .sandbox import ExecResult, run_code
 from .semantic import Glossary, SemanticLayer
 from .trace import Tracer
@@ -52,11 +52,12 @@ Exemplos de padrão (adapte): total -> df['col'].sum(); "qual X tem mais Y" -> d
 percentual -> parte / total * 100; mês -> df['data'].dt.month. Imprima só o valor pedido, com print()."""
 
 
-def build_system_prompt(df: pd.DataFrame) -> str:
+def build_system_prompt(df: pd.DataFrame, limpeza: str = "") -> str:
+    nota = f"Preparação dos dados (já aplicada ao `df`): {limpeza}\n\n" if limpeza else ""
     return (
         "Você é um analista de dados. Responda perguntas sobre o DataFrame `df` usando a ferramenta "
         "`executar_python`.\n\n"
-        f"{schema_text(df)}\n\n{GLOSSARY}\n\n"
+        f"{schema_text(df)}\n\n{nota}{GLOSSARY}\n\n"
         "Regras:\n"
         "1. Nunca invente números: calcule tudo com a ferramenta antes de responder.\n"
         "2. Se o código der erro, leia a mensagem, corrija e tente de novo.\n"
@@ -93,7 +94,7 @@ class AgentResult:
         return [s.figure for s in self.steps if s.figure]
 
 
-_FUTURE = re.compile(r"\b(amanh[ãa]|ser[áa]\b|prev[êe]|previs|futur|pr[óo]xim[oa]s?\s+(m[êe]s|ano|trimestre|semana|dia))", re.I)
+_FUTURE = re.compile(r"\b(amanh[ãa]|ser[áa]\b|prev[êse]|previs|futur|pr[óo]xim[oa]s?\s+(m[êse]s|ano|trimestre|semana|dia))", re.I)
 _NUM = re.compile(r"\d[\d.,]*")
 FUTURE_REPLY = "Não é possível responder: a base contém apenas operações passadas e não permite previsões."
 
@@ -156,8 +157,8 @@ class DataAgent:
         self.client = client  # None = modo sem modelo: só a camada semântica responde
         self.model = model or os.getenv("ANALISTA_MODEL", DEFAULT_MODEL)
         self.csv_path = Path(csv_path)
-        self.df = load_dataset(self.csv_path)
-        self.system = build_system_prompt(self.df)
+        self.df, self.limpeza = load_dataset_report(self.csv_path)
+        self.system = build_system_prompt(self.df, self.limpeza.texto() if self.limpeza else "")
         self.semantic = SemanticLayer(self.df, glossary) if semantic else None
         self.max_steps = max_steps
         self.out_dir = Path(out_dir) if out_dir else Path(tempfile.mkdtemp(prefix="analista_"))
