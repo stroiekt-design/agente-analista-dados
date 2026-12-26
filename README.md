@@ -17,7 +17,7 @@ Projeto de portfólio que demonstra um agente com *tool use* de ponta a ponta: l
 ```
 pergunta ─► Claude ──(tool use: executar_python)──► executor isolado ──► resultado / erro
                ▲                                                              │
-               └──────────────── corrige e tenta de novo ◄───────────────────────┘
+               └──────────────── corrige e tenta de novo ◄───────────────────┘
                │
                └─► resposta final em português com os números (+ gráfico, se pedido)
 ```
