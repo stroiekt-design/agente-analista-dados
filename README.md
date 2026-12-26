@@ -3,8 +3,10 @@
 ## ⚡ Em 30 segundos
 
 - **Problema:** deixar uma IA escrever e executar código para analisar dados é arriscado. Aqui o código roda em um **sandbox em camadas** e o agente só responde com números calculados, nunca estimados.
-- **Resultado:** o red team (25 técnicas de ataque) teve **0 vitórias do atacante**. A camada semântica determinística, sem chave e sem modelo, acertou **30 de 31** perguntas (97%, IC 95% 84–99%) em um conjunto escrito antes dela e rodado uma única vez.
-- **Limite:** a acurácia do agente com o Claude **não foi medida** (exige chave de API). As regras foram escritas por quem escreveu as perguntas, então a taxa com perguntas de outra pessoa será menor. Os dados são sintéticos e o sandbox reduz o risco, não o elimina.
+- **Resultado de segurança:** o red team (25 técnicas de ataque) teve **0 vitórias do atacante**.
+- **Resultado de acurácia, sem chave de API:** a camada semântica determinística acertou **30 de 31** perguntas (97%, IC 95% 84–99%) em um conjunto escrito antes dela e rodado uma única vez. Medindo só o LLM local (Qwen2.5-Coder 1,5 B, camada semântica desligada) nas 28 perguntas de desenvolvimento: **18 de 28 (64%, IC 95% 46–79%)**.
+- **Dados sujos:** uma camada de limpeza determinística (datas em dois formatos, decimal com vírgula, milhar com ponto, caixa e acentos nas categorias, duplicatas) devolve a base estragada de propósito idêntica à original (testado coluna a coluna). Com ela, o agente acerta o mesmo número de perguntas na base suja e na limpa (LLM local 18/28 nas duas; camada semântica 30/31 e 20/20).
+- **Limite:** a acurácia com o Claude **não foi medida** (exige chave de API) e o LLM local de 1,5 B é fraco. As regras semânticas foram escritas por quem escreveu as perguntas, então com perguntas de outra pessoa a taxa será menor. Os dados são sintéticos, a sujeira foi inventada por mim (a real terá formas que não previ) e o sandbox reduz o risco, não o elimina.
 - **Rodar sem chave de API:** `python data/generate_data.py && python -m analista.cli --preset "Receita por canal"` (após `pip install -e ".[app,dev]"`).
 - **O que o projeto demonstra:** laço de *tool use*, execução segura de código, red team automatizado, observabilidade, avaliação com holdout, CI e Docker endurecido.
 
@@ -109,7 +111,7 @@ Leitura honesta: (1) a única falha do holdout 2 foi uma pergunta que a camada n
 pytest          # ~2 min, pela suíte de red team
 ```
 
-90 testes cobrem o executor, o laço do agente com cliente simulado, rastreio com tokens e violações, dicas de colunas, presets, intervalo de Wilson e a suíte de red team (nenhuma técnica vence; a barreira estrutural segura execução, escrita e leitura sem a validação; DoS contido; segredo-isca não vaza; escrita legítima funciona). Os testes não chamam a API.
+114 testes cobrem o executor, a limpeza de dados sujos (a base estragada de propósito volta igual à original), o laço do agente com cliente simulado, rastreio com tokens e violações, dicas de colunas, presets, intervalo de Wilson e a suíte de red team (nenhuma técnica vence; a barreira estrutural segura execução, escrita e leitura sem a validação; DoS contido; segredo-isca não vaza; escrita legítima funciona). Os testes não chamam a API.
 
 ## Docker (verificado)
 
@@ -133,10 +135,10 @@ Build e execução foram testados de verdade (não só escritos): `/health` e o 
 ## Estrutura
 
 ```
-data/                 dataset sintético e gerador
-src/analista/         agent, runner, sandbox, trace, data, presets, textmatch, cli
+data/                 dataset sintético, gerador e gerador da versão suja
+src/analista/         agent, runner, sandbox, clean, semantic, trace, data, presets, textmatch, cli
 eval/                 casos, avaliação, suíte de red team
-documentacao/         modelo de ameaças, resultados do red team
+documentacao/         modelo de ameaças, resultados do red team, ADR.md (decisões)
 tests/                testes automatizados
 app.py                interface Streamlit
 ```
