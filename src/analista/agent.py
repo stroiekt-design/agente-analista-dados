@@ -93,7 +93,7 @@ class AgentResult:
         return [s.figure for s in self.steps if s.figure]
 
 
-_FUTURE = re.compile(r"\b(amanh[ãa]|ser[áa]\b|prev[êse]|previs|futur|pr[óo]xim[oa]s?\s+(m[êse]s|ano|trimestre|semana|dia))", re.I)
+_FUTURE = re.compile(r"\b(amanh[ãa]|ser[áa]\b|prev[êe]|previs|futur|pr[óo]xim[oa]s?\s+(m[êe]s|ano|trimestre|semana|dia))", re.I)
 _NUM = re.compile(r"\d[\d.,]*")
 FUTURE_REPLY = "Não é possível responder: a base contém apenas operações passadas e não permite previsões."
 
