@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agente-analista-dados"
+version = "0.1.0"
+description = "Agente analista de dados (Claude + pandas) com execução isolada de código e avaliação"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = ["pandas>=2.0", "numpy>=1.24", "matplotlib>=3.7", "anthropic>=0.40"]
+
+[project.optional-dependencies]
+app = ["streamlit>=1.30"]
+api = ["fastapi>=0.110", "uvicorn>=0.29"]
+dev = ["pytest>=7", "httpx>=0.27", "ruff", "mypy"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501", "E741", "E702", "E703", "E731", "B023", "B007", "B905", "UP037"]
+
+[tool.mypy]
+ignore_missing_imports = true
+warn_unused_ignores = true
+check_untyped_defs = true
