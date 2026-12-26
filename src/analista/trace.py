@@ -17,7 +17,7 @@ class Tracer:
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
 
-    def record(self, model: str, result) -> dict:
+    def record(self, model: str | None, result) -> dict:
         entry = {
             "ts": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
             "modelo": model,
